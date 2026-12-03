@@ -61,6 +61,7 @@ Visual reference (owner's private design canvas, may not be openable; the values
 - Dark theme: the gradient's darkest end `#3a32b1` is ~1.9:1 against the dark card colour `#161c27`. Option: on dark surfaces draw the spinner in the plain brand colour and keep the gradient on light. Owner decides.
 - Check whether any loading states in the app don't use the shared `Spinner`.
 - Goo filter performance / cross-browser check at small sizes.
+- **The fixed resting values don't reproduce the mark.** Section 0b calls the resting state "= the logo", and the concept depends on it ("the logo reassembles on every lap"), but the two disagree. Solving the three arc commands in `client/src/assets/brand/logo.svg` gives a ring centred **(108, 96)**, r=72, with three **equal 60deg** arcs starting at 50/150/250deg. The brief fixes the ring at (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12 units (6%) left of the real one and its arcs are unevenly weighted — 64% pixel overlap when rendered against the logo. Built as the brief specifies, since the brief names those values the source of truth. To switch: `MARK_CX` 96 -> 108 and `ARCS` to dash 60 at offsets -250/-150/-50 in `Spinner.jsx` (the keyframe deltas are relative, so nothing else changes). Owner decides.
 
 ## 1. Why we're redesigning
 
