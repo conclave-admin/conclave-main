@@ -13,19 +13,14 @@ import useMediaQuery from "@/hooks/useMediaQuery";
  * The resting state is also the reduced-motion state, so nothing is lost when
  * motion is off.
  *
- * KNOWN GAP, awaiting the owner (parked in section 0b). The brief calls the
- * resting state "= the logo", but the values it fixes as the source of truth
- * don't quite reproduce assets/brand/logo.svg. Solving that file's three arc
- * commands gives a ring centred (108, 96), r=72, with three *equal* 60deg
- * arcs starting at 50/150/250deg. The brief instead centres the ring at
- * (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12
- * units left of the real one and its arcs are unevenly weighted (64% overlap
- * when rendered against the logo).
+ * The resting state is the mark exactly. Solving the three arc commands in
+ * assets/brand/logo.svg gives a ring centred (108, 96), r=72, carrying three
+ * equal 60deg arcs that start at 250/150/50deg — which is what the constants
+ * below encode, so the spinner at rest and the logo are the same image.
  *
- * The brief's values are implemented here as written, because the brief names
- * them the source of truth. To switch to the exact mark, change MARK_CX to 108
- * and ARCS to a dash of 60 at offsets -250, -150, -50; nothing else moves, as
- * the keyframe deltas below are relative to whatever rest each arc starts at.
+ * (Section 0b of the brief originally fixed a ring at (96, 96) with sweeps of
+ * 57.2/71.2/57.2deg. Those values were a close approximation, not the mark;
+ * the brief has been corrected to these.)
  */
 
 /** Milliseconds per lap. The one tuning knob — everything else scales off it. */
@@ -36,8 +31,8 @@ const EASE = cubicBezier(0.7, 0, 0.3, 1);
 /** Matches the circles' pathLength, so dash units read as degrees. */
 const PATH_LENGTH = 360;
 
-/** Ring centre. 96 per the brief; the real mark is centred 108 (see above). */
-const MARK_CX = 96;
+/** Ring centre, taken from logo.svg: the mark is not centred in its viewBox. */
+const MARK_CX = 108;
 
 /**
  * Resting dash/offset per arc, plus each arc's share of the stagger.
@@ -46,15 +41,15 @@ const MARK_CX = 96;
  * length, so the arcs hold their phase offset forever.
  */
 const ARCS = [
-  { dash: 57.2, offset: -259.4, stagger: 0 },
-  { dash: 71.2, offset: -144.4, stagger: 0.06 },
-  { dash: 57.2, offset: -43.4, stagger: 0.12 },
+  { dash: 60, offset: -250, stagger: 0 },
+  { dash: 60, offset: -150, stagger: 0.06 },
+  { dash: 60, offset: -50, stagger: 0.12 },
 ];
 
 /**
  * Keyframes as deltas from each arc's own resting values: [stop, dash, offset].
- * One table drives all three arcs — arc 2's "+14" dash is already carried in
- * its resting dash, so the deltas are shared.
+ * One table drives all three arcs: the mark's arcs are equal, so they differ
+ * only in where they start.
  *
  * Every arc travels exactly -360 over the loop, so the last frame lands on the
  * resting state one full lap along. On a pathLength=360 path an offset of
