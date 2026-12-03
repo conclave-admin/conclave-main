@@ -1,0 +1,213 @@
+# Conclave redesign — decision brief
+
+> Read this before changing any UI. This redesign is **decide first, then build**. Work through the decisions in section 4 with the owner, record each answer in this file, and only then start the phases in section 7. Don't start building a component whose decisions are still open.
+
+## 0. Scope lock (read first)
+
+**Only change what the owner has explicitly said to change.** The approved list, as of 3 Dec 2026:
+
+1. The spinner / loader (starting point).
+2. The Toast.
+3. Most of the icons.
+4. Homepage animation, inspired by runintent.xyz.
+5. Animation of the left panel on `/register` (and sign-in, which shares it). Later, not first.
+6. General retouching so the UI looks more sophisticated and professional, within the rules in sections 1 and 8.
+
+Everything else is **not approved**, including (but not limited to) colours, the brand mark, layout, copy, and any component or page not listed above. Items in section 4 (type, shape language, shadcn use) and phase 5 (other primitives) are *proposals*: don't act on them until the owner says yes.
+
+**What to do when you notice something that isn't on the approved list:** don't change it. Add it to the "Parked: noticed, not changed" list at the end of this file (what, where, why it matters), and **remind the owner of it** at a natural pause, such as the end of a phase. The owner decides. The same applies to things the plan or conversation implies but nobody has said (a missing state, a related screen that will look inconsistent next to the new loader, an accessibility gap). Surface it, don't fix it quietly.
+
+Parked items so far (from Claude's review, none acted on):
+
+- Other places that show a loading state and may not use the shared Spinner (check when the loader ships).
+- Toast: the new error glyph (D7) and whether tones other than error need new glyphs.
+- Icons: any icon not redrawn will sit next to redrawn ones; decide the cut-off ("most" is not "all").
+- Input borders are visually faint (contrast ~1.2:1) but colours are fixed; decide whether to address through non-colour means.
+- Stale colour comments in `index.css` (comment text only).
+- Landing rule "no continuous animation loops" conflicts with looping demos (D6).
+- Homepage looping counters must reset cleanly (Intent's overflowed).
+- Mobile and `prefers-reduced-motion` behaviour for every new animation.
+- Design system artifact will be out of date after each shipped change (phase 7).
+
+## 0b. Spinner: DECIDED direction "Relay" (owner, 3 Dec 2026)
+
+Visual reference (owner's private design canvas, may not be openable; the values below are the source of truth): https://claude.ai/artifact/ASzCr1KQLnQnqCS1PVevbB
+
+**Concept.** The three arcs of the mark chase each other clockwise around the ring, the front one leaving first. Each arc stretches forward as it leaves, its tail catches up a beat later, then it squashes gently as it lands back in the mark. The logo reassembles on every lap.
+
+**Geometry** (viewBox `0 0 192 192`): three `<circle>`s, `cx=96 cy=96 r=72`, `pathLength=360`, `stroke-width=32`, `stroke-linecap=round`, `fill=none`. Stroke is the mark gradient (`userSpaceOnUse`, x1=172 y1=8 → x2=28 y2=184; stops `#8b80f6` 0, `#5a50e2` .5, `#3a32b1` 1).
+
+**Resting state (= the logo; also the reduced-motion state)** as `dasharray` / `dashoffset`:
+- arc 1: `57.2 302.8` / `-259.4`
+- arc 2: `71.2 288.8` / `-144.4`
+- arc 3: `57.2 302.8` / `-43.4`
+
+**Keyframes** (arc 1; arcs 2 and 3 use the same shape with their own offsets):
+- 0–22%: rest. 40%: dash 87.2, offset −263.4. 58%: dash 91.2, offset −379.4. 80%: dash 69.2, offset −577.4. 92%: dash 60.2, offset −611.4. 100%: rest dash, offset −619.4 (a full lap of −360).
+- Arc 2 is the same with dash lengths +14 and its own start offset; arc 3 matches arc 1 with its own start offset. Compute from the three resting states above so each arc travels exactly 360 over the loop.
+- Easing `cubic-bezier(.7,0,.3,1)`. Stagger: arc 2 starts 0.18 s after arc 1, arc 3 0.36 s after (scale with duration).
+- **Duration: 3 s per loop (owner set speed 1.5 on a 2 s base).** Make it one constant so it can be tuned.
+- Must loop seamlessly, with no visible jump at the loop point.
+
+**Liquid merge.** The original uses an SVG goo filter (`feGaussianBlur stdDeviation=9` → `feColorMatrix` alpha `22 -9` → composite over source). Test it at 16 and 20 px. If it renders inconsistently or costs frames, fall back to plain arcs with the same stretch motion (parked item below).
+
+**Sizes and use:** 16 inline, 20 in buttons, 32 panel, 48 page, 40 with a label ("Loading your rooms") in a centred page-load state. On the primary (filled brand) button use a single-colour version (`currentColor`).
+
+**Accessibility (to implement in code):** wrap in an element with `role="status"` and a text label ("Loading", or the specific label), visible or visually hidden; hide the SVG itself from screen readers (`aria-hidden`). Respect `prefers-reduced-motion`: show the static mark (resting state), no animation, keep the label.
+
+**Build with Anime.js**, inside the shared `Spinner` component (`client/src/components/ui/Spinner.jsx`), keeping its current props/sizes so existing call sites don't break. Pause when the tab is hidden; clean up on unmount.
+
+**Parked from review (don't change colours; ask the owner):**
+- Dark theme: the gradient's darkest end `#3a32b1` is ~1.9:1 against the dark card colour `#161c27`. Option: on dark surfaces draw the spinner in the plain brand colour and keep the gradient on light. Owner decides.
+- Check whether any loading states in the app don't use the shared `Spinner`.
+- Goo filter performance / cross-browser check at small sizes.
+
+## 1. Why we're redesigning
+
+The owner isn't satisfied with Conclave's UI: **it looks AI-ish** — like a generic, AI-generated app rather than a product with its own identity.
+
+**Scope: a refinement, not a rebrand. Colours are off limits.** Every colour in the product (brand, neutrals, grounds, states, both themes) and the mark are intentional and stay exactly as they are. Do not change, "refine", warm up, or replace any colour value. The goal is to retouch the designs so they look **more sophisticated and professional**: better proportions, type, spacing, shape, detail and motion.
+
+Every decision here is judged by one question: *does this make Conclave look more considered, or more like a template?*
+
+## 2. Why it looks AI-ish today (evidence from the code)
+
+- **Default shapes everywhere.** `rounded-xl` on buttons, inputs, modals and toasts; `rounded-full` pills; uniform soft shadows. Nothing in the geometry is specific to Conclave.
+- **Trope details:**
+  - The Toast's 4px coloured left edge (`border-l-4`).
+  - The sign-in art panel's purple radial-gradient glows (`.auth-art`).
+  - Initials on lavender circles.
+  - Indigo used for nearly every accent.
+- **Imagery.** The landing photos are AI-generated (`docs/LANDING_DESIGN.md`), with the generated-photo look.
+- **Type is close to the default.** Inter Tight is Inter's sibling; the app scale is a generic 12/13/14/16/20.
+- **Comments and code disagree on the canvas colour.** `index.css` comments say "warm paper `#f7f5f0`"; the values in use are `#f4f6fa` / `#0e121a`. The values in use are the source of truth; only the stale comments should be fixed, no colour changes.
+
+What's genuinely good and should survive (behaviour, not looks):
+
+- **Modal and Sheet** handle focus in and back, Escape, safe backdrop closing and scroll lock.
+- **Toast** uses `role="alert"` vs `role="status"` correctly.
+- **PopoverMenu** flips and clamps to stay on screen.
+- **ThemeSwitch** is a proper radiogroup.
+- **Badge** uses tabular numerals.
+- **Dark theme** values are tuned separately, not inverted.
+- **Reduced-motion** handling is in place.
+
+## 3. Sources
+
+- **Current design system (snapshot of today's UI):** https://claude.ai/artifact/HvygQPRCmd5nbZTdDWH3q2 — tokens, type, 16 component renditions, all 101 icons, contrast checks. If you can't open it, the same values are in `client/src/index.css`, `client/tailwind.config.js`, `client/src/styles/landing.css` and `client/src/components/ui/`.
+- **Motion inspiration:** https://runintent.xyz/ homepage (section 5).
+- **Skills to use** (installed in Claude Code): **shadcn**, **Motion**, **Anime.js**, plus any other installed skill that helps without adding AI/Claude vibe (e.g. frontend-design guidance). Roles are in section 6.
+
+## 4. Decisions to make first (record the answer under each)
+
+**D1/D2. Colour: FIXED, not up for decision (owner, 3 Dec 2026).** All colours are intentional and unchanged: brand `#4f46e5` (light), `#818cf8` (dark), `brand-fill` `#6555d9`, the neutrals/grounds (`#f4f6fa` canvas, `#0e121a` dark canvas, ink, muted, line), the success/warning/error tones, and the mark gradient `#8b80f6 → #5a50e2 → #3a32b1`. Nothing in this project changes a colour. Sophistication comes from type, shape, spacing, elevation, detail and motion.
+
+**D3. Type.**
+
+- Keep Inter Tight for the app, or pick a sans with more character?
+- Keep Instrument Serif on the landing page or replace it?
+- Does the app scale (tops out at 20px) need more range?
+- Answer:
+
+**D4. Shape language.** Replace the default "rounded-xl everything" with a deliberate geometry. For example, the radius steps could relate to the three-arc mark, or corners could be tighter with one signature shape. Decide the radius scale and where each step applies.
+
+- Answer:
+
+**D5. What shadcn is for.**
+
+- Recommended: use it for behaviour (Radix primitives) and restyle completely with Conclave tokens. The stock shadcn look must never ship.
+- Decide whether shadcn replaces the existing Modal, Sheet and PopoverMenu (they already work well), or only fills gaps (Tooltip, Dropdown, Dialog variants, Command, etc.).
+- Answer:
+
+**D6. Motion rules on the homepage.**
+
+- `docs/LANDING_DESIGN.md` says there are no continuous animation loops; the Intent-style demos are loops. Choose:
+  - (a) Allow loops.
+  - (b) Loop only while in view and pause off-screen (recommended).
+  - (c) Play once.
+- Under `prefers-reduced-motion`, everything shows its final state, static.
+- Answer:
+
+**D7. Icons.** "Redesign most of the icons."
+
+- Which stay?
+- Does the new set keep the current spec (24 × 24 grid, 1.75px stroke, round caps/joins, currentColor)? Changing the spec usually means redrawing all 101, or the survivors look mismatched.
+- Add a dedicated error glyph; the set currently has none.
+- Answer:
+
+**D8. Source of truth.** Penpot ("Conclave-Foundations"), the code, or the design system artifact? Pick one and keep the others in sync from it.
+
+- Answer:
+
+## 5. Homepage motion — what to take from runintent.xyz
+
+The pattern there is **small scripted product demos that play by themselves**, not decoration.
+
+- **Fake live chat window:**
+  - The composer types a request letter by letter.
+  - Replies arrive one at a time with an "N agents strategizing…" indicator and stacked avatars.
+  - A fake cursor clicks a button, system pills appear, and a stage bar underneath steps through the flow. Then it loops.
+- **Card widgets in a grid:**
+  - A countdown ring.
+  - A leaderboard whose bars fill and rows re-sort, with the winner lifting and getting a check.
+  - A stepper whose circles pulse as each stage completes.
+- **Counters** that tick up, and a "live" list where new items push in at the top.
+- **Section edges** shaped like a torn mountain outline; content fades in on scroll; the hero is a looping strip of tall image cards with faded edges.
+
+**For Conclave** — the chat demo fits better than it does for Intent, because Conclave *is* messaging. Script the real story:
+
+1. Messages arrive in a room and someone types.
+2. A **decision** gets recorded (it pins and gets a "Decided" state).
+3. An **action item** is assigned to a person with a due date.
+4. A **catch-up digest** summarises it.
+5. A stage bar underneath shows Chat → Decide → Assign → Catch up.
+
+**Don't copy:**
+
+- The drifting blurred purple/peach colour blobs behind Intent's cards. That's an AI-vibe trope and worse for a purple brand.
+- Their broken counter: the "fees earned" ticker overflowed to `$-118,077,597,553,497` after a few loops. Every looping counter must reset to its start value each cycle.
+
+## 6. Tool roles (one job each)
+
+| Tool | Job | Notes |
+|---|---|---|
+| **shadcn** | Accessible primitives, restyled | Works with the current stack: existing Tailwind v3 + React 18 apps keep getting v3 / React 18 components. Set `"tsx": false` in `components.json` so components arrive as `.jsx`. Theme only through Conclave tokens; no default `baseColor` look. |
+| **Motion** | In-app motion | Toast enter/exit, list re-sorting (layout animations), presence, panels and sheets. |
+| **Anime.js** | SVG-level animation | The new spinner/loader, icons that draw or morph, the homepage demo's cursor and timeline sequencing if it's clearer there. |
+| **GSAP** (already installed) | Decide: keep for landing scroll only, or remove | Don't run three libraries for overlapping jobs; check bundle size after. |
+
+## 7. Phases (after section 4 is answered)
+
+1. **Foundations.** New tokens (type, radius, shadow, motion durations and easings; colour tokens stay as they are) in `client/src/index.css` + `tailwind.config.js`. Keep the channel format (`--color-x: R G B`) so Tailwind opacity modifiers keep working. Check contrast before moving on (section 9).
+2. **Toast.** Redesign without the left stripe. Keep `role` / `aria-live` behaviour, the clickable-toast + dismiss-stops-propagation behaviour, and tones. Motion for enter/exit/stacking. Add the new error glyph.
+3. **Spinner (owner wants to start here).** Replace the breathing-mark-with-halos loader. It's built from the unchanged three-arc mark and its gradient (D1). Anime.js fits naturally: the arcs can draw or gather. Its timing and easing become the motion reference for everything after it. It doesn't depend on D3–D4, so it can start right away. Keep `role="status"`, the label, and a full reduced-motion fallback.
+4. **Icons.** Per D7: draw the new set to one spec. Keep file names (`client/src/assets/icons/<name>.svg`) and the sprite so imports don't break. Update `icons/README.md`.
+5. **Other primitives (proposal, needs owner approval first).** Restyle Button, Badge, Input/Textarea/Select/PasswordInput, Avatar, Tabs, ThemeSwitch, Modal, Sheet, PopoverMenu, Skeleton, EmptyState to the new foundations. Swap in shadcn where D5 says so.
+6. **Homepage.** Build the scripted room demo (section 5) and the other motion, per D6.
+6b. **Auth pages' left panel** (`/register`, and sign-in, which uses the same `.auth-art` panel; live at https://conclave.com.ng/register). Owner wants this animated — scheduled for later, after the foundations.
+   - Today it is the trope set from section 2: purple radial-gradient glows, a letter-spaced uppercase label ("YOUR PEOPLE. YOUR SPACE."), a tightly tracked bold headline, and two chat bubbles filled with grey placeholder bars.
+   - Plan: replace the placeholder bubbles with a short real exchange that plays out, driven by the **same scripted-demo engine as the homepage**. Build it once, configure it per page.
+   - The glow background goes per section 8. The right-hand form keeps its behaviour, with fields restyled to the new foundations.
+   - Respect `prefers-reduced-motion`, and keep the panel decorative (`aria-hidden`) so it never competes with the form for focus or screen-reader attention.
+7. **Design system.** Update the design system artifact to the new tokens, components and icons so it matches the shipped UI.
+
+Show the owner each phase before starting the next.
+
+## 8. Rules: no AI vibe, no Claude vibe
+
+- Colours are fixed (D1/D2). Use the existing tokens only; don't introduce new colours, tints or gradients.
+- No blue-purple gradients, glows, or drifting blurred colour blobs; no glassmorphism / frosted panels.
+- No coloured left-border accent cards (including the current Toast).
+- No sparkle ✨ icons for "smart" features, no emoji in system UI, no robot mascots.
+- No stock shadcn look: uniform zinc cards, identical `rounded-lg` borders, default shadows.
+- No AI-generated stock-style photography for new imagery without the owner's sign-off.
+- Copy: sentence case, verbs on buttons, errors that say how to fix them, no exclamation marks, no "Oops", no "Let's…" or "Supercharge…" marketing voice.
+
+## 9. Keep and check (non-negotiable)
+
+- Text contrast ≥ 4.5:1 (≥ 3:1 for large text, icons, control borders and focus rings) in **both themes**. Today's input border (`line`, ~1.2:1) is below 3:1; colours are fixed, so make it visible through other means (e.g. border width or a focus/hover treatment) and don't change the token.
+- Visible focus on everything focusable.
+- `prefers-reduced-motion`: no movement, final states shown.
+- Layout holds 320px–1920px; breakpoints `md` 768, `lg` 1280.
+- Keep the component behaviours listed at the end of section 2.
+- `npm run check` passes; run the Playwright suites touched by a change.
