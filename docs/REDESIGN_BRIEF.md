@@ -35,16 +35,18 @@ Visual reference (owner's private design canvas, may not be openable; the values
 
 **Concept.** The three arcs of the mark chase each other clockwise around the ring, the front one leaving first. Each arc stretches forward as it leaves, its tail catches up a beat later, then it squashes gently as it lands back in the mark. The logo reassembles on every lap.
 
-**Geometry** (viewBox `0 0 192 192`): three `<circle>`s, `cx=96 cy=96 r=72`, `pathLength=360`, `stroke-width=32`, `stroke-linecap=round`, `fill=none`. Stroke is the mark gradient (`userSpaceOnUse`, x1=172 y1=8 → x2=28 y2=184; stops `#8b80f6` 0, `#5a50e2` .5, `#3a32b1` 1).
+**Geometry** (viewBox `0 0 192 192`): three `<circle>`s, `cx=108 cy=96 r=72`, `pathLength=360`, `stroke-width=32`, `stroke-linecap=round`, `fill=none`. Stroke is the mark gradient (`userSpaceOnUse`, x1=172 y1=8 → x2=28 y2=184; stops `#8b80f6` 0, `#5a50e2` .5, `#3a32b1` 1).
 
 **Resting state (= the logo; also the reduced-motion state)** as `dasharray` / `dashoffset`:
-- arc 1: `57.2 302.8` / `-259.4`
-- arc 2: `71.2 288.8` / `-144.4`
-- arc 3: `57.2 302.8` / `-43.4`
+- arc 1: `60 300` / `-250`
+- arc 2: `60 300` / `-150`
+- arc 3: `60 300` / `-50`
+
+These are taken from `client/src/assets/brand/logo.svg`: solving its three arc commands gives a ring centred (108, 96), r=72, carrying three equal 60deg arcs that start at 250/150/50deg. The ring is deliberately not centred in the viewBox. Verified at 99.5% pixel overlap against the logo.
 
 **Keyframes** (arc 1; arcs 2 and 3 use the same shape with their own offsets):
-- 0–22%: rest. 40%: dash 87.2, offset −263.4. 58%: dash 91.2, offset −379.4. 80%: dash 69.2, offset −577.4. 92%: dash 60.2, offset −611.4. 100%: rest dash, offset −619.4 (a full lap of −360).
-- Arc 2 is the same with dash lengths +14 and its own start offset; arc 3 matches arc 1 with its own start offset. Compute from the three resting states above so each arc travels exactly 360 over the loop.
+- 0–22%: rest. 40%: dash 90, offset −254. 58%: dash 94, offset −370. 80%: dash 72, offset −568. 92%: dash 63, offset −602. 100%: rest dash, offset −610 (a full lap of −360).
+- Arcs 2 and 3 are identical in shape, each starting from its own resting offset (−150 and −50, ending −510 and −410). Expressed as deltas from each arc's own rest — dash +0/+0/+30/+34/+12/+3/+0, offset 0/0/−4/−120/−318/−352/−360 — one table drives all three, and each travels exactly 360 over the loop.
 - Easing `cubic-bezier(.7,0,.3,1)`. Stagger: arc 2 starts 0.18 s after arc 1, arc 3 0.36 s after (scale with duration).
 - **Duration: 3 s per loop (owner set speed 1.5 on a 2 s base).** Make it one constant so it can be tuned.
 - Must loop seamlessly, with no visible jump at the loop point.
@@ -61,7 +63,7 @@ Visual reference (owner's private design canvas, may not be openable; the values
 - Dark theme: the gradient's darkest end `#3a32b1` is ~1.9:1 against the dark card colour `#161c27`. Option: on dark surfaces draw the spinner in the plain brand colour and keep the gradient on light. Owner decides.
 - Check whether any loading states in the app don't use the shared `Spinner`.
 - Goo filter performance / cross-browser check at small sizes.
-- **The fixed resting values don't reproduce the mark.** Section 0b calls the resting state "= the logo", and the concept depends on it ("the logo reassembles on every lap"), but the two disagree. Solving the three arc commands in `client/src/assets/brand/logo.svg` gives a ring centred **(108, 96)**, r=72, with three **equal 60deg** arcs starting at 50/150/250deg. The brief fixes the ring at (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12 units (6%) left of the real one and its arcs are unevenly weighted — 64% pixel overlap when rendered against the logo. Built as the brief specifies, since the brief names those values the source of truth. To switch: `MARK_CX` 96 -> 108 and `ARCS` to dash 60 at offsets -250/-150/-50 in `Spinner.jsx` (the keyframe deltas are relative, so nothing else changes). Owner decides.
+- ~~**The fixed resting values don't reproduce the mark.**~~ **RESOLVED 3 Dec 2026** — corrected above to the mark's true geometry (centre (108, 96), three equal 60deg arcs at 250/150/50deg). Original finding: Section 0b calls the resting state "= the logo", and the concept depends on it ("the logo reassembles on every lap"), but the two disagree. Solving the three arc commands in `client/src/assets/brand/logo.svg` gives a ring centred **(108, 96)**, r=72, with three **equal 60deg** arcs starting at 50/150/250deg. The brief fixes the ring at (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12 units (6%) left of the real one and its arcs are unevenly weighted — 64% pixel overlap when rendered against the logo. Owner chose the exact mark; the spinner and this section now carry those values.
 
 ## 1. Why we're redesigning
 
