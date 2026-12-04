@@ -65,6 +65,43 @@ These are taken from `client/src/assets/brand/logo.svg`: solving its three arc c
 - Goo filter performance / cross-browser check at small sizes.
 - ~~**The fixed resting values don't reproduce the mark.**~~ **RESOLVED 3 Dec 2026** — corrected above to the mark's true geometry (centre (108, 96), three equal 60deg arcs at 250/150/50deg). Original finding: Section 0b calls the resting state "= the logo", and the concept depends on it ("the logo reassembles on every lap"), but the two disagree. Solving the three arc commands in `client/src/assets/brand/logo.svg` gives a ring centred **(108, 96)**, r=72, with three **equal 60deg** arcs starting at 50/150/250deg. The brief fixes the ring at (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12 units (6%) left of the real one and its arcs are unevenly weighted — 64% pixel overlap when rendered against the logo. Owner chose the exact mark; the spinner and this section now carry those values.
 
+## 0c. Toast: DECIDED direction "Glyph" (owner, 4 Dec 2026)
+
+Visual reference (owner's private design canvas, may not open for Claude Code; the values below are the source of truth): https://claude.ai/artifact/ASzCr1KQLnQnqCS1PVevbB (boards "Toast · Directions / Tones / Variants / Stack / Mobile / Context"). Rejected: B "Tile" (tinted glyph square) and C "Bar" (dark inverted snackbar).
+
+**Concept.** A quiet surface card with a hairline border. The tone lives only in a shaped glyph: colour appears in the glyph and nowhere else; title in ink, detail in muted. **No coloured left stripe** (remove the current `border-l-4`), no tinted backgrounds.
+
+**Card.** `max-width` 380px (360 in stacks), `padding: 12px 8px 12px 14px`, `gap: 12px`, 1px `line` border, `border-radius: 12px`, `surface` background, `flex`, items aligned to the top. Glyph and dismiss stay pinned to the first line so a stack lines up; the layout only grows downward.
+- Shadow (new, proposal for owner sign-off, since the brief previously allowed only `shadow-modal`): light `0 1px 2px rgba(27,32,45,.05), 0 8px 24px -12px rgba(27,32,45,.16)`; dark `0 1px 2px rgba(0,0,0,.3), 0 12px 28px -12px rgba(0,0,0,.55)`.
+- Title: 14px / 20px, weight 600, letter-spacing -0.005em, `ink`. Description: 13px / 19px, weight 400, `muted`. 2px gap between them. Font Inter Tight.
+
+**Glyphs** (20x20, `viewBox 0 0 24 24`, `fill none`, `stroke currentColor`, `stroke-width 1.75`, round caps and joins, `aria-hidden`). Colour = the tone token (existing colours only): success `#15804a` / `#6ed39b`, warning `#a16207` / `#ebbe68`, error `#b91c1c` / `#f58f8f`, info = brand (`#4f46e5` / `#818cf8`).
+- success: `<circle cx="12" cy="12" r="9"/><path d="M8.25 12.4l2.5 2.45 5-5.35"/>`
+- info: `<circle cx="12" cy="12" r="9"/><path d="M12 11v5.25"/><path d="M12 7.75v.01" stroke-width="2.4"/>`
+- warning: `<path d="M10.27 4.04 2.84 17a2 2 0 0 0 1.73 3h14.86a2 2 0 0 0 1.73-3L13.73 4.04a2 2 0 0 0-3.46 0Z"/><path d="M12 9.5v4"/><path d="M12 16.6v.01" stroke-width="2.4"/>`
+- error (the dedicated glyph; the only octagon in the product): `<path d="M8.3 2.75h7.4l5.55 5.55v7.4l-5.55 5.55H8.3l-5.55-5.55V8.3Z"/><path d="M9.4 9.4l5.2 5.2M14.6 9.4l-5.2 5.2"/>`
+Each tone has its own shape, so tone never relies on colour alone.
+
+**Variants.** Title only; title + description; with action button(s) (e.g. "Undo", "Try again": 28px min-height, `padding 0 10px`, 1px `line` border, radius 8, weight 600 13px, hover bg `canvas`); clickable. A clickable toast: the whole card opens its target, a 16px chevron (muted, becomes ink and nudges 2px right on hover) hints at it, hover darkens the border, keyboard focus shows a 2px brand outline offset 3px on the card. **Dismiss stays its own button and must not trigger the card's click** (keep the current stop-propagation behaviour).
+
+**Dismiss button.** 28x28 (44x44 target on touch), radius 8, 16px close icon; muted at rest; hover bg `canvas` + ink; pressed bg `line`; keyboard focus 2px brand outline, offset 2px.
+
+**Roles.** Error: `role="alert"`; success, info, warning: `role="status"` (keep the current `aria-live` behaviour). Keep tones and the existing auto-dismiss durations in `Toast.jsx`; the design doesn't specify new ones.
+
+**Stack and motion (use Motion for these).** Newest on top; a fourth toast pushes the oldest out. Enter 240 ms, `cubic-bezier(.2,.8,.2,1)`: the slot opens its height first (0-40%), then the card fades in from `translateY(-6px)`. Exit 240 ms, `cubic-bezier(.4,0,1,1)`: fades out and slides `translateX(12px)` (first 50%), then the slot collapses. Stack gap 8px; the stack reflows as slots open and close. **Reduced motion:** no slide, fade or height animation; toasts appear and leave in one frame and the stack reflows in one step.
+
+**Placement.** Desktop: top right, under the room header, so it never covers the composer or the send button. Mobile (360px): drops in under the room header, 8px from each side, full width; dismiss and actions grow to 44px targets. Thumbs live at the bottom, so the top is the one place a toast won't be covered.
+
+**Copy (sample, sentence case, no exclamation marks):** "Message scheduled / It will send to Product launch tomorrow at 09:00."; "Your catch-up digest is ready / 14 messages and 2 decisions since you left."; "You're offline / Messages you write will send when you reconnect."; "Couldn't send your message / Check your connection, then try again. Your draft is saved."
+
+**Build.** In the shared `Toast` component (`client/src/components/ui/Toast.jsx`) and wherever toasts are mounted/stacked, keeping the public API and existing call sites working. Own PR, branch `feat/toast-glyph`, separate from the spinner.
+
+**Parked from review (don't act; ask the owner):**
+- The new shadow values above are new elevation tokens (they use ink-based rgba, no new colour hue). Needs owner OK.
+- Info uses the brand colour for its glyph; keeps colour use to the glyph only.
+- The design shows no auto-dismiss durations or hover-pause behaviour; confirm the existing behaviour is kept.
+- The old icon set is being redrawn later; these four glyphs are drawn to the same spec (24x24, 1.75 stroke), so they can join the new set.
+
 ## 1. Why we're redesigning
 
 The owner isn't satisfied with Conclave's UI: **it looks AI-ish** — like a generic, AI-generated app rather than a product with its own identity.
