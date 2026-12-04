@@ -23,6 +23,9 @@
     "react-router-dom": "^7.18.6",
     "socket.io-client": "^4.7.5"
   },
+  "overrides": {
+    "ws": "8.23.0"
+  },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^4.7.0",
