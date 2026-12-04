@@ -87,6 +87,10 @@ export default {
       boxShadow: {
         // Elevation.Header and Elevation.SidebarEdge are transparent in the design (no shadow).
         modal: "var(--shadow-modal)", // Elevation.Modal, redefined per theme
+        // Toast sits lower than a modal: a hairline lift plus a soft drop, so a
+        // card reads as detached from the page without the weight of a dialog.
+        // Not a Foundations token — added for the toast redesign (brief 0c).
+        toast: "var(--shadow-toast)", // redefined per theme
       },
       // Only entrance the app has. Components mount already-visible, so the
       // overlay fades and the sheet arrives from the edge it is anchored to,
