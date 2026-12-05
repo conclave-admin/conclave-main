@@ -63,7 +63,7 @@ These are taken from `client/src/assets/brand/logo.svg`: solving its three arc c
 - Dark theme: the gradient's darkest end `#3a32b1` is ~1.9:1 against the dark card colour `#161c27`. Option: on dark surfaces draw the spinner in the plain brand colour and keep the gradient on light. Owner decides.
 - Check whether any loading states in the app don't use the shared `Spinner`.
 - Goo filter performance / cross-browser check at small sizes.
-- ~~**The fixed resting values don't reproduce the mark.**~~ **RESOLVED 3 Dec 2026** — corrected above to the mark's true geometry (centre (108, 96), three equal 60deg arcs at 250/150/50deg). Original finding: Section 0b calls the resting state "= the logo", and the concept depends on it ("the logo reassembles on every lap"), but the two disagree. Solving the three arc commands in `client/src/assets/brand/logo.svg` gives a ring centred **(108, 96)**, r=72, with three **equal 60deg** arcs starting at 50/150/250deg. The brief fixes the ring at (96, 96) with sweeps of 57.2/71.2/57.2deg, so the resting mark sits 12 units (6%) left of the real one and its arcs are unevenly weighted — 64% pixel overlap when rendered against the logo. Owner chose the exact mark; the spinner and this section now carry those values.
+- ~~**The fixed resting values don't reproduce the mark.**~~ **RESOLVED 3 Dec 2026** — the old resting values were wrong; the geometry above is solved from `client/src/assets/brand/logo.svg`.
 
 ## 0c. Toast: DECIDED direction "Glyph" (owner, 4 Dec 2026)
 
