@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product demo · Desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ec9b7260df63e110c06b7481770b1dc9">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="dm {{themeCls}} {{rootCls}}" ref="{{setRoot}}" style="width: 1000px; height: 640px; background: var(--surface)">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><linearGradient id="dm-mark-g" gradientUnits="userSpaceOnUse" x1="172" y1="8" x2="28" y2="184"><stop offset="0" stop-color="#8b80f6"></stop><stop offset=".5" stop-color="#5a50e2"></stop><stop offset="1" stop-color="#3a32b1"></stop></linearGradient><filter id="dm-goo" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"></feGaussianBlur><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo"></feColorMatrix><feComposite in="SourceGraphic" in2="goo" operator="over"></feComposite></filter></defs></svg>
+<p class="sr">A short looping product demo. In the Product launch room, Ada asks if the new onboarding ships Thursday, Tunde says QA is clean, and Ada confirms. Her message becomes a decision, Ship onboarding on Thursday. An action item, Write the launch announcement, is assigned to Ada, due Wednesday. A catch-up digest then summarises 1 decision and 1 action item.</p>
+<div class="stage-c" aria-hidden="true">
+<div class="win" style="height: 560px">
+<div class="hd"><svg width="22" height="22" viewBox="0 0 192 192" aria-hidden="true" style="flex-shrink: 0"><g fill="none" stroke="url(#dm-mark-g)" stroke-width="32" stroke-linecap="round"><path d="M83.38 28.34A72 72 0 0 1 154.28 40.85"></path><path d="M45.65 132A72 72 0 0 1 45.65 60"></path><path d="M154.28 151.15A72 72 0 0 1 83.38 163.66"></path></g></svg><div><p class="hd-t">Product launch</p><p class="hd-s">3 members</p></div><div class="stack"><span class="av av-24 av-ada" aria-hidden="true">A</span><span class="av av-24 av-tunde" aria-hidden="true">T</span><span class="av av-24 av-kemi" aria-hidden="true">K</span></div></div>
+<div style="display: flex; flex: 1 1 auto; min-height: 0">
+<div style="position: relative; width: 620px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--canvas)">
+<div class="msgs" style="flex: 1 1 auto; justify-content: flex-end; padding: 20px">
+<sc-if value="{{typ1}}" hint-placeholder-val="{{ false }}"><div class="msg fadein"><span class="av av-32 av-ada" aria-hidden="true">A</span><div><div class="meta">Ada</div><div class="typing" role="img" aria-label="Ada is typing"><i></i><i></i><i></i></div></div></div></sc-if><sc-if value="{{m1}}" hint-placeholder-val="{{ false }}"><div class="msg enter"><span class="av av-32 av-ada" aria-hidden="true">A</span><div><div class="meta">Ada <time>09:41</time></div><div class="bub">Are we shipping the new onboarding on Thursday?</div></div></div></sc-if><sc-if value="{{typ2}}" hint-placeholder-val="{{ false }}"><div class="msg fadein"><span class="av av-32 av-tunde" aria-hidden="true">T</span><div><div class="meta">Tunde</div><div class="typing" role="img" aria-label="Tunde is typing"><i></i><i></i><i></i></div></div></div></sc-if><sc-if value="{{m2}}" hint-placeholder-val="{{ false }}"><div class="msg enter"><span class="av av-32 av-tunde" aria-hidden="true">T</span><div><div class="meta">Tunde <time>09:42</time></div><div class="bub">QA is clean. Only the invite email copy is left.</div></div></div></sc-if><sc-if value="{{typ3}}" hint-placeholder-val="{{ false }}"><div class="msg fadein"><span class="av av-32 av-ada" aria-hidden="true">A</span><div><div class="meta">Ada</div><div class="typing" role="img" aria-label="Ada is typing"><i></i><i></i><i></i></div></div></div></sc-if><sc-if value="{{m3}}" hint-placeholder-val="{{ false }}"><div class="{{m3cls}}"><span class="av av-32 av-ada" aria-hidden="true">A</span><div><div class="meta">Ada <time>09:43</time><sc-if value="{{pinned}}" hint-placeholder-val="{{ false }}"><span class="pin pop"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l-1 5.5 3 3V13H7v-1l3-3Z"></path><path d="M12 13v7.5"></path></svg>Pinned</span></sc-if></div><div class="bub">Then let’s ship Thursday. I’ll own the announcement.</div></div><sc-if value="{{tool}}" hint-placeholder-val="{{ false }}"><div class="tool fadein" aria-hidden="true"><span class="{{toolBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"></path><path d="M6 4.5h11l-2 4 2 4H6"></path></svg>Mark as decision</span></div></sc-if></div></sc-if>
+</div>
+<div class="composer"><div class="field">Message Product launch</div><span class="send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg></span></div>
+<div style="position: absolute; top: 12px; right: 16px; width: 372px; z-index: 4"><sc-if value="{{prep}}" hint-placeholder-val="{{ false }}"><div class="ts tn-info enter"><svg class="mk" width="20" height="20" viewBox="0 0 192 192" aria-hidden="true"><g filter="url(#dm-goo)"><circle class="re a1" cx="96" cy="96" r="72" pathLength="360" stroke-dasharray="57.2 302.8" stroke-dashoffset="-259.4"></circle><circle class="re a2" cx="96" cy="96" r="72" pathLength="360" stroke-dasharray="71.2 288.8" stroke-dashoffset="-144.4"></circle><circle class="re a3" cx="96" cy="96" r="72" pathLength="360" stroke-dasharray="57.2 302.8" stroke-dashoffset="-43.4"></circle></g></svg><div class="ts-body"><p class="ts-title">Preparing your catch-up</p></div></div></sc-if><sc-if value="{{ready}}" hint-placeholder-val="{{ false }}"><div class="ts tn-info fadein"><svg class="ts-glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.25"></path><path d="M12 7.75v.01" stroke-width="2.4"></path></svg><div class="ts-body"><p class="ts-title">Your catch-up digest</p><p class="ts-desc">1 decision and 1 action item since you left.</p><ul class="ts-list"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Decided: Ship onboarding on Thursday</li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7H20M9.5 12H20M9.5 17H20"></path><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01" stroke-width="2.6"></path></svg>Ada · Write the launch announcement · Wed</li></ul></div><span class="ts-x" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></span></div></sc-if></div>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; padding: 20px; border-left: 1px solid var(--line); background: var(--surface)">
+<p class="plabel">Decisions</p>
+<div style="height: 104px; margin-top: 10px"><sc-if value="{{dec}}" hint-placeholder-val="{{ false }}"><div class="card slide"><div class="card-r"><span class="badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Decided</span><span class="small" style="margin-left: auto">Tue 9 Dec</span></div><p class="card-t">Ship onboarding on Thursday</p><div class="card-r"><span class="av av-20 av-ada" aria-hidden="true">A</span><span class="small">Ada · from Product launch</span></div></div></sc-if><sc-if value="{{decEmpty}}" hint-placeholder-val="{{ true }}"><div class="empty">No decisions yet</div></sc-if></div>
+<p class="plabel" style="margin-top: 20px">Action items</p>
+<div style="height: 92px; margin-top: 10px"><sc-if value="{{act}}" hint-placeholder-val="{{ false }}"><div class="card enter"><div class="card-r"><span class="chk" aria-hidden="true"></span><p class="card-t" style="min-width: 0">{{typed}}<sc-if value="{{caret}}" hint-placeholder-val="{{ false }}"><span class="caret" aria-hidden="true"></span></sc-if></p></div><div class="card-r" style="height: 24px; padding-left: 26px"><sc-if value="{{assignee}}" hint-placeholder-val="{{ false }}"><span class="card-r pop" style="gap: 6px"><span class="av av-20 av-ada" aria-hidden="true">A</span><span class="small" style="color: var(--ink)">Ada</span></span></sc-if><sc-if value="{{due}}" hint-placeholder-val="{{ false }}"><span class="chip drop" style="margin-left: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"></rect><path d="M8 3.5v4M16 3.5v4M4 10h16"></path></svg>Due Wed</span></sc-if></div></div></sc-if><sc-if value="{{actEmpty}}" hint-placeholder-val="{{ true }}"><div class="empty">No action items yet</div></sc-if></div>
+<div style="margin-top: 14px"><span class="{{addCls}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add action item</span></div>
+<p class="small" style="margin: auto 0 0">Decisions and action items stay pinned to the room, however far the chat scrolls.</p>
+</div>
+</div>
+</div>
+<sc-if value="{{ring1}}" hint-placeholder-val="{{ false }}"><span class="ring" style="{{ring1Style}}"></span></sc-if><sc-if value="{{ring2}}" hint-placeholder-val="{{ false }}"><span class="ring" style="{{ring2Style}}"></span></sc-if>
+<svg class="{{curCls}}" style="{{curStyle}}" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2.5 18 10l-6.6 1.8L8.3 18.5Z" style="fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; stroke-linejoin: round"></path></svg>
+</div>
+<div style="margin-top: 20px"><div class="stg">
+<div class="stg-g" role="group" aria-label="Demo steps">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="4"><button type="button" class="{{s.cls}}" onClick="{{s.go}}" aria-current="{{s.current}}"><span class="stg-t"><span class="stg-f" style="{{s.fill}}"></span></span><span><span class="stg-n">{{s.num}}</span>{{s.label}}</span></button></sc-for>
+</div>
+<button type="button" class="pbtn" onClick="{{toggle}}" aria-label="{{pLabel}}"><sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13"></path></svg></sc-if><sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"></path></svg></sc-if></button>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark": {"editor": "boolean", "default": false, "section": "Demo"}, "frozenAt": {"editor": null}, "$preview": {"width": 1000, "height": 640}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { t: 0, playing: true, reduce: false };
+this.vis = true;
+this.el = null;
+this.setRoot = (el) => { this.el = el; this.observe(); };
+}
+observe() {
+if (!this.el || this.io || typeof IntersectionObserver === 'undefined') return;
+this.io = new IntersectionObserver((es) => { const e = es[es.length - 1]; this.vis = e ? e.isIntersecting : true; }, { threshold: 0.25 });
+this.io.observe(this.el);
+}
+componentDidMount() {
+if (this.props.frozenAt != null) return;
+try {
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+this.mq = mq;
+this.onMq = () => this.setState({ reduce: mq.matches });
+if (mq.matches) this.setState({ reduce: true });
+if (mq.addEventListener) mq.addEventListener('change', this.onMq);
+} catch (e) {}
+this.observe();
+this.last = Date.now();
+this.timer = setInterval(() => {
+const now = Date.now();
+const dt = Math.min(now - this.last, 200);
+this.last = now;
+if (!this.state.playing || !this.vis || this.state.reduce || document.hidden) return;
+this.setState({ t: (this.state.t + dt) % 16500 });
+}, 50);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+if (this.io) this.io.disconnect();
+if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+}
+renderVals() {
+const P = {"start": [560, 520], "a": [522, 417], "b": [722, 379]};
+const OFF = 0;
+const frozen = this.props.frozenAt != null;
+const still = frozen || this.state.reduce;
+const t = frozen ? Number(this.props.frozenAt) : (this.state.reduce ? 14000 : this.state.t);
+const r = (a, b) => t >= a && t < b;
+const S = [0, 5200, 7600, 11000, 15000];
+let idx = 3;
+for (let i = 0; i < 4; i++) { if (t < S[i + 1]) { idx = i; break; } }
+const names = ['Chat', 'Decide', 'Assign', 'Catch up'];
+const stages = names.map((n, i) => {
+let p = i < idx ? 1 : (i > idx ? 0 : Math.min(1, Math.max(0, (t - S[i]) / (S[i + 1] - S[i]))));
+if (still && i === idx) p = 1;
+return { label: n, num: '0' + (i + 1), cls: 'stg-b' + (i === idx ? ' is-on' : ''), current: i === idx ? 'step' : 'false', fill: 'width: ' + (p * 100).toFixed(1) + '%', go: () => this.setState({ t: S[i] + (i === 0 ? 0 : 1), playing: true }) };
+});
+const TITLE = 'Write the launch announcement';
+const n = Math.max(0, Math.min(TITLE.length, Math.round((t - 8300) / 1100 * TITLE.length)));
+let cx = P.start[0], cy = P.start[1];
+if (t >= 5300) { cx = P.a[0]; cy = P.a[1]; }
+if (t >= 7200) { cx = P.b[0]; cy = P.b[1]; }
+const curOn = r(5000, 10700);
+const down1 = r(6100, 6250), down2 = r(8000, 8150);
+const curBase = OFF ? 'tap' : 'cur';
+return {
+themeCls: (this.props.dark ?? false) ? 'd-dark' : 'd-light',
+rootCls: (still ? 'is-frozen ' : '') + (t >= 15000 ? 'is-reset' : ''),
+setRoot: this.setRoot,
+typ1: r(400, 1300), m1: t >= 1300,
+typ2: r(2000, 2900), m2: t >= 2900,
+typ3: r(3600, 4500), m3: t >= 4500,
+m3cls: 'msg enter' + (t >= 6250 ? ' is-pinned' : ''),
+tool: r(5700, 6350), toolBtn: 'tbtn' + (down1 ? ' is-down' : ''),
+qa1: r(5200, 6250), qaCls1: 'qa enter' + (down1 ? ' is-down' : ''),
+pinned: t >= 6250,
+dec: t >= 6450, decEmpty: t < 6450,
+qa2: r(7000, 8150), qaCls2: 'qa enter' + (down2 ? ' is-down' : ''),
+addCls: 'btn2' + (down2 ? ' is-down' : ''),
+act: t >= 8200, actEmpty: t < 8200,
+typed: TITLE.slice(0, n), caret: r(8200, 9650) && !still,
+assignee: t >= 9700, due: t >= 10100,
+prep: r(11200, 12200), ready: t >= 12200,
+ring1: r(6100, 6550), ring2: r(8000, 8450),
+ring1Style: 'left: ' + (P.a[0] + 2) + 'px; top: ' + (P.a[1] + 2) + 'px',
+ring2Style: 'left: ' + (P.b[0] + 2) + 'px; top: ' + (P.b[1] + 2) + 'px',
+curCls: curBase + (curOn && OFF ? ' is-on' : '') + ((down1 || down2) ? ' is-down' : ''),
+curStyle: 'left: ' + (cx - OFF) + 'px; top: ' + (cy - OFF) + 'px' + (OFF ? '' : '; opacity: ' + (curOn ? 1 : 0)),
+stages: stages,
+playing: this.state.playing, paused: !this.state.playing,
+pLabel: this.state.playing ? 'Pause demo' : 'Play demo',
+toggle: () => { this.last = Date.now(); this.setState({ playing: !this.state.playing }); }
+};
+}
+}
+</script>
+</body>
+</html>

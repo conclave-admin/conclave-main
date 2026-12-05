@@ -127,15 +127,18 @@ export default function useLandingMotion(rootRef) {
           });
         });
         reveal(select(".cl-product-intro")[0], select(".cl-product-intro > *"));
-        reveal(
-          select(".cl-product-tabs")[0],
-          select(".cl-product-tabs button"),
-          { y: 12 },
-        );
-        reveal(select(".cl-product-window")[0], select(".cl-product-window"), {
+        // Reveals the demo's container only. The demo runs its own CSS
+        // entrances off its clock; GSAP must not also animate what is inside
+        // it, or the two fight over the same transforms.
+        reveal(select(".cl-product-demo")[0], select(".cl-product-demo"), {
           y: desktop ? 50 : 20,
           duration: 0.9,
         });
+        reveal(
+          select(".cl-product-feats")[0],
+          select(".cl-product-feats > *"),
+          { y: 12 },
+        );
         reveal(select(".cl-how-heading")[0], select(".cl-how-heading > *"));
         select(".cl-steps li").forEach((step) => reveal(step, step));
         reveal(
