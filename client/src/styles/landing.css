@@ -1771,7 +1771,7 @@
      into that, so the shell fills what it is given and tops out at 390. */
   width: 100%;
   max-width: 390px;
-  height: 740px;
+  height: 790px;
   border-radius: 28px;
 }
 .cl-dm-hd {
@@ -1828,9 +1828,6 @@
   flex: 1 1 auto;
   min-height: 0;
 }
-.cl-dm-phone .cl-dm-body {
-  flex-direction: column;
-}
 
 /* Avatars */
 .cl-dm-av {
@@ -1847,6 +1844,10 @@
   width: 32px;
   height: 32px;
   font-size: 12px;
+}
+.cl-dm-av-28 {
+  width: 28px;
+  height: 28px;
 }
 .cl-dm-av-24 {
   width: 24px;
@@ -1880,11 +1881,6 @@
   width: 620px;
   background: rgb(var(--color-canvas));
 }
-.cl-dm-phone .cl-dm-chat {
-  width: auto;
-  flex: 1 1 auto;
-  min-height: 0;
-}
 .cl-dm-msgs {
   display: flex;
   flex: 1 1 auto;
@@ -1894,10 +1890,22 @@
   padding: 20px;
 }
 .cl-dm-phone .cl-dm-msgs {
+  /* Grows to fill whatever the header and composer leave, so the composer is
+     pinned to the bottom of the shell rather than floating mid-phone. The
+     story starts at the top and is clipped at the bottom if it outgrows the
+     screen, exactly as a real conversation would be. */
+  flex: 1 1 auto;
+  min-height: 0;
   justify-content: flex-start;
   gap: 12px;
   padding: 16px;
   overflow: hidden;
+  background: rgb(var(--color-canvas));
+}
+/* Indented to the avatar column, so these read as belonging to the message
+   above rather than as a new speaker. */
+.cl-dm-indent {
+  padding-left: 38px;
 }
 .cl-dm-msg {
   position: relative;
@@ -2086,11 +2094,6 @@
   border-left: 1px solid rgb(var(--color-line));
   background: rgb(var(--color-surface));
 }
-.cl-dm-phone .cl-dm-panel {
-  border-left: 0;
-  border-top: 1px solid rgb(var(--color-line));
-  padding: 14px 16px 16px;
-}
 .cl-dm-plabel {
   margin: 0;
   height: 18px;
@@ -2110,11 +2113,6 @@
 }
 .cl-dm-slot-act {
   height: 92px;
-}
-.cl-dm-phone .cl-dm-slot-dec,
-.cl-dm-phone .cl-dm-slot-act {
-  height: auto;
-  min-height: 92px;
 }
 .cl-dm-empty {
   display: grid;
@@ -2251,9 +2249,6 @@
 .cl-dm-foot {
   margin: auto 0 0;
 }
-.cl-dm-phone .cl-dm-foot {
-  display: none;
-}
 
 /* Digest toast */
 .cl-dm-toast-slot {
@@ -2264,7 +2259,7 @@
   width: 372px;
 }
 .cl-dm-phone .cl-dm-toast-slot {
-  top: 8px;
+  top: 65px;
   right: 8px;
   left: 8px;
   width: auto;

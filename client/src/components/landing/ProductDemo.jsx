@@ -25,10 +25,14 @@ function Typing({ who }) {
   );
 }
 
-function Message({ who, avatar, time, text, pinned, enter, children }) {
+/** Desktop avatars are 32, the phone's are 28. */
+function Message({ who, avatar, size, time, text, pinned, enter, children }) {
   return (
     <div className={`cl-dm-msg ${enter}${pinned ? " is-pinned" : ""}`}>
-      <span className={`cl-dm-av cl-dm-av-32 ${avatar}`} aria-hidden="true">
+      <span
+        className={`cl-dm-av cl-dm-av-${size} ${avatar}`}
+        aria-hidden="true"
+      >
         {who[0]}
       </span>
       <div>
@@ -49,7 +53,6 @@ function Message({ who, avatar, time, text, pinned, enter, children }) {
   );
 }
 
-/** The decision card in the right panel / phone sheet. */
 function DecisionCard() {
   return (
     <div className="cl-dm-card cl-dm-slide">
@@ -104,7 +107,7 @@ function ActionCard({ typed, caret, assignee, due }) {
   );
 }
 
-/** The digest toast. Deliberately not the real Toast: it has a list variant the Toast spec doesn't define. */
+/** Deliberately not the real Toast: it has a list variant the Toast spec doesn't define. */
 function DigestToast({ preparing }) {
   if (preparing)
     return (
@@ -142,6 +145,46 @@ function DigestToast({ preparing }) {
   );
 }
 
+function RoomHeader({ phone }) {
+  return (
+    <div className="cl-dm-hd">
+      {phone ? (
+        <span className="cl-dm-back" aria-hidden="true">
+          <IconChevronLeft />
+        </span>
+      ) : (
+        <IconMark className="cl-dm-mark" />
+      )}
+      <div>
+        <p className="cl-dm-hd-t">Product launch</p>
+        <p className="cl-dm-hd-s">3 members</p>
+      </div>
+      <div className="cl-dm-stack">
+        {["A", "T", "K"].map((letter, i) => (
+          <span
+            key={letter}
+            className={`cl-dm-av cl-dm-av-24 ${["cl-dm-av-ada", "cl-dm-av-tunde", "cl-dm-av-kemi"][i]}`}
+            aria-hidden="true"
+          >
+            {letter}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Composer({ placeholder }) {
+  return (
+    <div className="cl-dm-composer">
+      <div className="cl-dm-field">{placeholder}</div>
+      <span className="cl-dm-send">
+        <IconSend />
+      </span>
+    </div>
+  );
+}
+
 /**
  * A self-playing illustration of one story in one room, for the landing page.
  *
@@ -149,9 +192,15 @@ function DigestToast({ preparing }) {
  * so that changing a real component never silently redraws the marketing page,
  * and so the demo can show a toast variant the shipped Toast doesn't have.
  *
+ * The two variants tell the same story off the same clock but are laid out
+ * differently, as the design draws them. Desktop puts decisions and action
+ * items in a side panel. The phone has no panel at all: the decision and the
+ * action item appear inline in the conversation, indented under the avatar,
+ * which is what a phone client would actually do.
+ *
  * Everything visible is derived from one clock (see demoScript.js). The
  * visuals are `aria-hidden` and replaced by a single description, because a
- * screen reader reading a looping animation element by element would be
+ * screen reader walking a looping animation element by element would be
  * unusable; the controls below it stay real buttons.
  *
  * @param {object} props
@@ -161,40 +210,59 @@ export default function ProductDemo({ variant = "desktop" }) {
   const { t, playing, reduced, toggle, seek, ref } = useDemoClock();
   const s = demoState(t, { variant, still: reduced });
   const phone = variant === "phone";
+  const size = phone ? 28 : 32;
 
-  const chat = (
-    <div className="cl-dm-msgs">
+  const messages = (
+    <>
       {s.typingAda1 && (
-        <Message who="Ada" avatar="cl-dm-av-ada" enter="cl-dm-fadein" />
+        <Message
+          who="Ada"
+          avatar="cl-dm-av-ada"
+          size={size}
+          enter="cl-dm-fadein"
+        />
       )}
       {s.messageOne && (
         <Message
           who="Ada"
           avatar="cl-dm-av-ada"
+          size={size}
           time="09:41"
           enter="cl-dm-enter"
           text="Are we shipping the new onboarding on Thursday?"
         />
       )}
       {s.typingTunde && (
-        <Message who="Tunde" avatar="cl-dm-av-tunde" enter="cl-dm-fadein" />
+        <Message
+          who="Tunde"
+          avatar="cl-dm-av-tunde"
+          size={size}
+          enter="cl-dm-fadein"
+        />
       )}
       {s.messageTwo && (
         <Message
           who="Tunde"
           avatar="cl-dm-av-tunde"
+          size={size}
           time="09:42"
           enter="cl-dm-enter"
           text="QA is clean. Only the invite email copy is left."
         />
       )}
       {s.typingAda2 && (
-        <Message who="Ada" avatar="cl-dm-av-ada" enter="cl-dm-fadein" />
+        <Message
+          who="Ada"
+          avatar="cl-dm-av-ada"
+          size={size}
+          enter="cl-dm-fadein"
+        />
       )}
       {s.messageThree && (
         <Message
           who="Ada"
           avatar="cl-dm-av-ada"
+          size={size}
           time="09:43"
           enter="cl-dm-enter"
           pinned={s.pinned}
@@ -202,9 +270,7 @@ export default function ProductDemo({ variant = "desktop" }) {
         >
           {!phone && s.toolbar && (
             <div className="cl-dm-tool cl-dm-fadein" aria-hidden="true">
-              <span
-                className={`cl-dm-tbtn${s.toolbarDown ? " is-down" : ""}`}
-              >
+              <span className={`cl-dm-tbtn${s.toolbarDown ? " is-down" : ""}`}>
                 <IconDecisions />
                 Mark as decision
               </span>
@@ -212,32 +278,59 @@ export default function ProductDemo({ variant = "desktop" }) {
           )}
         </Message>
       )}
-      {phone && s.quickAction && (
-        <div
-          className={`cl-dm-qa cl-dm-enter${s.quickActionDown ? " is-down" : ""}`}
-          aria-hidden="true"
-        >
-          <IconDecisions />
-          Mark as decision
+    </>
+  );
+
+  /* The phone's whole story happens in the conversation: no side panel. Each
+     of these is indented to the avatar's width so it reads as belonging to
+     the message above it rather than as a new speaker. */
+  const inline = (
+    <>
+      {s.quickAction && (
+        <div className="cl-dm-indent">
+          <span
+            className={`cl-dm-qa cl-dm-enter${s.quickActionDown ? " is-down" : ""}`}
+          >
+            <IconDecisions />
+            Mark as decision
+          </span>
         </div>
       )}
-      {phone && s.quickActionTwo && (
-        <div
-          className={`cl-dm-qa cl-dm-enter${s.addDown ? " is-down" : ""}`}
-          aria-hidden="true"
-        >
-          <IconPlus />
-          Add action item
+      {s.decision && (
+        <div className="cl-dm-indent">
+          <DecisionCard />
         </div>
       )}
-    </div>
+      {s.quickActionTwo && (
+        <div className="cl-dm-indent">
+          <span className={`cl-dm-qa cl-dm-enter${s.addDown ? " is-down" : ""}`}>
+            <IconPlus />
+            Add action item
+          </span>
+        </div>
+      )}
+      {s.action && (
+        <div className="cl-dm-indent">
+          <ActionCard
+            typed={s.typed}
+            caret={s.caret}
+            assignee={s.assignee}
+            due={s.due}
+          />
+        </div>
+      )}
+    </>
   );
 
   const panel = (
     <div className="cl-dm-panel">
       <p className="cl-dm-plabel">Decisions</p>
       <div className="cl-dm-slot cl-dm-slot-dec">
-        {s.decision ? <DecisionCard /> : <p className="cl-dm-empty">No decisions yet</p>}
+        {s.decision ? (
+          <DecisionCard />
+        ) : (
+          <p className="cl-dm-empty">No decisions yet</p>
+        )}
       </div>
       <p className="cl-dm-plabel cl-dm-plabel-2">Action items</p>
       <div className="cl-dm-slot cl-dm-slot-act">
@@ -265,72 +358,45 @@ export default function ProductDemo({ variant = "desktop" }) {
     </div>
   );
 
+  const toast = (s.preparing || s.digest) && (
+    <div className="cl-dm-toast-slot">
+      <DigestToast preparing={s.preparing} />
+    </div>
+  );
+
   return (
     <div
       ref={ref}
       className={`cl-dm ${phone ? "cl-dm-mobile" : "cl-dm-desktop"}${
         reduced ? " is-frozen" : ""
-      }${
-        s.isResetting ? " is-reset" : ""
-      }`}
+      }${s.isResetting ? " is-reset" : ""}`}
     >
       <p className="cl-dm-sr">{DEMO_DESCRIPTION}</p>
 
       <div className="cl-dm-stage" aria-hidden="true">
-        <div className={phone ? "cl-dm-phone" : "cl-dm-win"}>
-          <div className="cl-dm-hd">
-            {phone ? (
-              <span className="cl-dm-back">
-                <IconChevronLeft />
-              </span>
-            ) : (
-              <IconMark className="cl-dm-mark" />
-            )}
-            <div>
-              <p className="cl-dm-hd-t">Product launch</p>
-              <p className="cl-dm-hd-s">3 members</p>
+        {phone ? (
+          <div className="cl-dm-phone">
+            <RoomHeader phone />
+            <div className="cl-dm-msgs">
+              {messages}
+              {inline}
             </div>
-            <div className="cl-dm-stack">
-              <span
-                className="cl-dm-av cl-dm-av-24 cl-dm-av-ada"
-                aria-hidden="true"
-              >
-                A
-              </span>
-              <span
-                className="cl-dm-av cl-dm-av-24 cl-dm-av-tunde"
-                aria-hidden="true"
-              >
-                T
-              </span>
-              <span
-                className="cl-dm-av cl-dm-av-24 cl-dm-av-kemi"
-                aria-hidden="true"
-              >
-                K
-              </span>
-            </div>
+            <Composer placeholder="Message" />
+            {toast}
           </div>
-
-          <div className="cl-dm-body">
-            <div className="cl-dm-chat">
-              {chat}
-              <div className="cl-dm-composer">
-                <div className="cl-dm-field">Message Product launch</div>
-                <span className="cl-dm-send">
-                  <IconSend />
-                </span>
+        ) : (
+          <div className="cl-dm-win">
+            <RoomHeader />
+            <div className="cl-dm-body">
+              <div className="cl-dm-chat">
+                <div className="cl-dm-msgs">{messages}</div>
+                <Composer placeholder="Message Product launch" />
+                {toast}
               </div>
-              {(s.preparing || s.digest) && (
-                <div className="cl-dm-toast-slot">
-                  <DigestToast preparing={s.preparing} />
-                </div>
-              )}
+              {panel}
             </div>
-            {!phone && panel}
           </div>
-          {phone && <div className="cl-dm-sheet">{panel}</div>}
-        </div>
+        )}
 
         {s.ringOne && (
           <span
