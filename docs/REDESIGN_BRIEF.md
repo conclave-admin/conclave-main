@@ -102,7 +102,75 @@ Each tone has its own shape, so tone never relies on colour alone.
 - The design shows no auto-dismiss durations or hover-pause behaviour; confirm the existing behaviour is kept.
 - The old icon set is being redrawn later; these four glyphs are drawn to the same spec (24x24, 1.75 stroke), so they can join the new set.
 
-## 0d. Branch and commit workflow (owner, 5 Dec 2026)
+## 0d. Homepage demo: DECIDED direction (owner, 5 Dec 2026)
+
+**Status:** designed in the owner's canvas and approved. Not yet built. Scope lock (section 0) applies: only build what is described here. Anything else you notice goes in the parked list at the end of this section.
+
+**Reference files** (exported from the canvas; the canvas link may not open for you): `docs/design/landing-demo/` holds `demo.css` (the exact styles), `Demo.dc.html` (desktop), `Demo-Mobile.dc.html` (phone) and `Demo-Landing.dc.html` (the section around it). They are design-canvas files, not runnable app code: read them for exact markup, copy, geometry, timings and class styles, then rebuild them as React under the repo's rules (`docs/CLAUDE.md`: Tailwind tokens, no hardcoded hex, icons from `assets/icons`, no inline SVG). Do not copy the "Relay spinner" rules from the canvas CSS: use the shipped `Spinner` component.
+
+### What it is
+A short, self-playing product demo that replaces the static product illustration on the landing page. It tells one story in one room ("Product launch"): teammates talk, a message is marked as a decision, an action item is assigned, a catch-up digest summarises it. Beneath it a stage bar steps through Chat, Decide, Assign, Catch up. It plays while visible, pauses when scrolled away, and loops.
+
+### Placement and copy (the section around the demo)
+- Section `id="product"`: kicker "Product"; heading "Decisions that *stay decided*" (Instrument Serif, the `em` italic); lead "Conclave turns the moment a room agrees into a decision with an owner and a date, so nobody has to scroll back to find it."
+- Desktop (above 1080px): the 1000x640 window demo, centred, `max-width: 100%`. At 1080px and below: the phone demo (390 wide). Same story and timings.
+- Below the demo, four columns (Chat / Decide / Assign / Catch up):
+  - Chat: "Rooms for every project, with replies that stay in context."
+  - Decide: "Mark the message where the room agreed. It becomes a decision anyone can find later."
+  - Assign: "Turn the next step into an action item with an owner and a due date."
+  - Catch up: "Back after a day away? A catch-up digest shows what changed in a minute."
+- **Open question (parked):** the current landing product section has keyboard-accessible tabs for conversations, decisions and tasks (`ChatMock`, `FeatureBlocks`). The design replaces that section's illustration. Confirm with the owner whether the tabs are removed or kept before deleting anything.
+
+### The script (one clock, all times in ms)
+The demo is **a pure function of one clock `t`**, not a set of independent timers: every element's visibility, typed text and position is derived from `t`. That makes it seekable (stage buttons), pausable, deterministic, and trivial to freeze for reduced motion.
+
+- Loop length 16500 ms: story 0-15000, then at 15000 the stage container fades out over 600 ms (`.is-reset .stage-c{opacity:0}`), then a short blank beat, then `t` wraps to 0. Everything resets (typed text, counters, cards): **nothing may accumulate across loops.**
+- Stage boundaries: `[0, 5200, 7600, 11000, 15000]` = Chat, Decide, Assign, Catch up.
+- Chat (0-5200). A typing indicator (three dots, `td` keyframe) precedes every message.
+  - 400-1300 Ada typing; 1300 message: "Are we shipping the new onboarding on Thursday?" (09:41)
+  - 2000-2900 Tunde typing; 2900 message: "QA is clean. Only the invite email copy is left." (09:42)
+  - 3600-4500 Ada typing; 4500 message: "Then let's ship Thursday. I'll own the announcement." (09:43)
+- Decide (5200-7600).
+  - 5000-10700 a fake cursor is visible; it moves to Ada's last message at 5300 (`left/top` transition .7s `cubic-bezier(.2,.8,.2,1)`).
+  - 5700-6350 a small toolbar "Mark as decision" appears at the message.
+  - 6100-6250 press (cursor scales .86, toolbar button background `canvas`); 6100-6550 a click ring pulses.
+  - 6250 the message is pinned: border becomes brand, a "Pinned" tag pops in.
+  - 6450 the right panel shows a decision card (slides in from the right): badge "Decided", date "Tue 9 Dec", title "Ship onboarding on Thursday", Ada, "Ada · from Product launch".
+- Assign (7600-11000).
+  - 7200 cursor moves to "Add action item"; 8000-8150 press; 8000-8450 click ring.
+  - 8200 an action card appears; the title types out from 8300 over 1100 ms ("Write the launch announcement") with a blinking caret until 9650.
+  - 9700 assignee chip (Ada) pops in; 10100 "Due Wed" chip drops in.
+- Catch up (11000-15000).
+  - 11200-12200 an info toast, "Preparing your catch-up" (with the shipped `Spinner`, inline, ~20px).
+  - 12200 the toast becomes "Your catch-up digest" / "1 decision and 1 action item since you left." with two rows: "Decided: Ship onboarding on Thursday" and "Ada · Write the launch announcement · Wed".
+  - 12200-15000 hold on the finished state.
+- Mobile: same `t`, same copy; the cursor is a 36px "tap" circle instead of an arrow (offset 18px), the toolbar is a pill "quick action" (`.qa`) near the message; the digest appears as the toast at the top.
+- **Reduced motion (and print/no-JS fallback): render the frozen state at `t = 14000`** (decision, action item with assignee and due date, digest visible, stage bar on step 4, no cursor), with no animation or transition. Respond live if the OS setting changes (`matchMedia` change listener).
+
+### Controls and rules (non-negotiable)
+- Plays only while at least 25% is on screen (`IntersectionObserver`, threshold .25), pauses when the tab is hidden (`document.hidden`), and clamps the per-frame time step to 200 ms so a throttled tab doesn't jump.
+- A real **Pause/Play** button (`aria-label` "Pause demo" / "Play demo") is required: moving content that lasts over 5 seconds needs a pause control. 32px, 1px `line` border, radius 8.
+- The stage bar is four real `<button>`s in a `role="group"` with `aria-label="Demo steps"`; the current one has `aria-current="step"`. Pressing one sets `t` to that stage's start + 1 and resumes. Each button shows a 3px progress bar (brand fill) that fills with the stage's progress, completed stages full.
+- The visual demo is decorative: wrap it in `aria-hidden="true"`; provide one screen-reader description instead (class `.sr`): "A short looping product demo. In the Product launch room, Ada asks if the new onboarding ships Thursday, Tunde says QA is clean, and Ada confirms. Her message becomes a decision, Ship onboarding on Thursday. An action item, Write the launch announcement, is assigned to Ada, due Wednesday. A catch-up digest then summarises 1 decision and 1 action item."
+- Focus: `outline: 2px solid brand; outline-offset: 3px` on the stage buttons and Pause button.
+- The window is an illustration, not the real app: build it with its own markup/classes under `.cl-landing`. **Don't** reuse the real `Toast` component for the digest toast (the demo's toast has a list row variant that is not part of the Toast spec); mimic it with the demo's own classes.
+- Entrance keyframes are CSS (`enter .24s`, `slide .28s`, `pop .22s`, `drop .24s`, `fadein .2s`, all `cubic-bezier(.2,.8,.2,1)`), as in `demo.css`. **Do not add another animation library for this.** GSAP already runs the landing's scroll reveals; keep them separate and don't animate the demo with GSAP or Anime.js.
+- Colours are the existing tokens only (light and dark values are in the `.d-light` and `.d-dark` blocks in `demo.css` and match `index.css`). No glows, blobs, gradients or new colours. The avatars use `fill` (Ada), `ink` (Tunde) and `line` (Kemi).
+- The landing page follows the site theme; if the landing doesn't support dark mode today, build light first and keep the dark variables ready.
+
+### Suggested build
+- `client/src/components/landing/ProductDemo.jsx` (desktop) and `ProductDemoPhone.jsx` (or one component with a `variant` prop), a `useDemoClock` hook (requestAnimationFrame, visibility, `document.hidden`, reduced motion, pause, seek), the script as one plain data/function module so timings live in one place, and styles in `client/src/styles/landing.css` under `.cl-landing`.
+- Icons for the demo (pin, check, plus, send, calendar, pause/play): use existing `assets/icons`; if one is missing, stop and ask (repo rule).
+- Add tests for the clock/script logic (the state at a few values of `t`, reset at the loop, frozen state at 14000).
+
+### Parked (don't act; ask the owner)
+- Tabs in the current product section: remove or keep?
+- Landing dark mode: does the public page support it today?
+- The "AI-generated" landing photography is still in use elsewhere on the page; not part of this work.
+- Whether the stage-button seek should also pause the demo.
+- Page weight: confirm the demo adds no new dependency and stays lazy-loaded with the landing route.
+
+## 0e. Branch and commit workflow (owner, 5 Dec 2026)
 
 One working branch, `redesign`, cut from `origin/main`. Not a branch per feature: the
 earlier `feat/relay-spinner`, `feat/toast-glyph` and `docs/redesign-brief` pattern is
