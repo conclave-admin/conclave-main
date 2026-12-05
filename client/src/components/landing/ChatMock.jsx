@@ -45,8 +45,8 @@ export default function ChatMock() {
             </h2>
           </div>
           <p>
-            A plan for the weekend. A project taking shape. Keep the
-            conversation and what comes next in the same place.
+            Conclave turns the moment a room agrees into a decision with an
+            owner and a date, so nobody has to scroll back to find it.
           </p>
         </div>
 
