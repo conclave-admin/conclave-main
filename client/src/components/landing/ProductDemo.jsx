@@ -7,7 +7,7 @@ import IconSend from "@/assets/icons/send.svg?react";
 import IconPlus from "@/assets/icons/plus.svg?react";
 import IconCalendar from "@/assets/icons/calendar.svg?react";
 import IconClose from "@/assets/icons/close.svg?react";
-import IconSuccess from "@/assets/icons/success.svg?react";
+import IconCheck from "@/assets/icons/check.svg?react";
 import IconTasks from "@/assets/icons/tasks.svg?react";
 import IconInfo from "@/assets/icons/toast-info.svg?react";
 import IconPause from "@/assets/icons/pause.svg?react";
@@ -58,7 +58,7 @@ function DecisionCard() {
     <div className="cl-dm-card cl-dm-slide">
       <div className="cl-dm-row">
         <span className="cl-dm-badge">
-          <IconSuccess />
+          <IconCheck />
           Decided
         </span>
         <span className="cl-dm-small cl-dm-push">Tue 9 Dec</span>
@@ -129,7 +129,7 @@ function DigestToast({ preparing }) {
         </p>
         <ul className="cl-dm-ts-list">
           <li>
-            <IconSuccess />
+            <IconCheck />
             Decided: Ship onboarding on Thursday
           </li>
           <li>
